@@ -14,7 +14,7 @@ if(/^\d+$/.test(n))fetch(B+'m/'+n+'.json').then(r=>r.json()).then(j=>{const e=j.
 if(H.test(e.bg))document.documentElement.style.setProperty('--bg',e.bg);if(H.test(e.accent))document.documentElement.style.setProperty('--ac',e.accent);
 document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name;$('t').textContent='$'+j.symbol;$('d').textContent=e.line||j.description;$('i').src=L?j.image.replace(/^.*\/main\/t\//,''):j.image;$('m').textContent=j.mint;$('h').textContent=j.plan;
 for(const x of e.facts||[]){const l=document.createElement('li');l.textContent=x;$('f').append(l)}
-if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+')'+(+n>26?'. In coins up to #26 the creator held a first buy and sold it; from #27 on the creator buys none: ':', all sold by the creator: '));for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
+if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+')'+(+n>26?'. What the creator bought and sold in each is on its page: ':', all sold by the creator: '));for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
 if(/^https:\/\//.test(e.photo||'')){const a=document.createElement('a');a.href=e.photo;a.textContent='Photo: public domain source';$('o').append(document.createElement('br'),a)}
 $('p').href='https://pump.fun/coin/'+encodeURIComponent(j.mint);if(/^https:\/\/x\.com\//.test(j.twitter))$('x').href=j.twitter;}).catch(()=>{$('n').textContent='Not found'});else $('n').textContent='Not found';
 </script></body></html>
