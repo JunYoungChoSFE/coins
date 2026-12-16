@@ -1,10 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Topic coin</title>
-<style>body{font-family:system-ui,sans-serif;background:#0f1724;color:#e8eef7;text-align:center;padding:36px 16px;margin:0}img{width:220px;height:220px;border-radius:24px}a{color:#8fd3ff}p,li{max-width:560px;margin:14px auto;line-height:1.5}.b{display:inline-block;margin:8px;padding:12px 20px;border-radius:12px;background:#1f7a4d;color:#fff;text-decoration:none}.s{font-size:14px;opacity:.8}.c{font-family:monospace;font-size:13px;word-break:break-all}</style></head>
-<body><img id="i" alt=""><h1 id="n">Loading…</h1><p id="d"></p><p><a class="b" id="p">pump.fun</a><a class="b" id="x" style="background:#2b4a7a">Original post</a></p><p class="c" id="m"></p>
-<p class="s" id="h"></p><p class="s">Fan meme inspired by a public post. Not affiliated with or endorsed by the author of that post or any person or company mentioned in it. No roadmap, no team, no promises. Not financial advice.</p>
+<style>:root{--bg:#141a2b;--ac:#ffb531}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:#fff;margin:0;line-height:1.5}main{max-width:980px;margin:auto;padding:44px 20px}a{color:var(--ac)}
+.top{display:flex;gap:40px;align-items:center}.top>div{flex:1;min-width:0}#i{width:340px;max-width:100%;aspect-ratio:1;border-radius:32px;display:block}h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:0 0 10px;font-weight:900}#t{color:var(--ac);font-weight:800;font-size:24px}#d{font-size:20px}
+.b{display:inline-block;margin:6px 10px 6px 0;padding:13px 22px;border-radius:12px;background:var(--ac);color:#111;font-weight:800;text-decoration:none}.b.o{background:none;color:#fff;border:2px solid var(--ac)}
+#f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0;padding:0;list-style:none}#f li{background:#ffffff14;border-radius:16px;padding:18px;font-size:18px}.c{font-family:monospace;font-size:13px;word-break:break-all}.s{font-size:14px;opacity:.85}
+.v1 .top{flex-direction:column;text-align:center}.v2 .top{flex-direction:row-reverse}.v2 #i{border-radius:50%}.v3 #i{border-radius:0;border:8px solid var(--ac)}.v3 #f li{border-left:6px solid var(--ac);border-radius:0}.v1 #f li{text-align:center;border:2px solid var(--ac);background:none}
+@media(max-width:700px){.top,.v2 .top{flex-direction:column;text-align:center}}</style></head>
+<body><main><div class="top"><img id="i" alt=""><div><h1 id="n">Loading…</h1><div id="t"></div><p id="d"></p><a class="b" id="p">View on pump.fun</a><a class="b o" id="x">Original post</a></div></div>
+<ul id="f"></ul><p class="c" id="m"></p>
+<section class="s"><h3>What the creator does</h3><p id="h"></p><p id="o"></p><p>Fan meme inspired by a public post. Not affiliated with or endorsed by the author of that post or any person or company mentioned in it. No roadmap, no team, no promises. Not financial advice.</p></section></main>
 <script>
-const n=new URLSearchParams(location.search).get('n')||'',$=i=>document.getElementById(i);
-if(/^\d+$/.test(n))fetch('https://raw.githubusercontent.com/JunYoungChoSFE/coins/main/t/m/'+n+'.json').then(r=>r.json()).then(j=>{
-document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name+' $'+j.symbol;$('d').textContent=j.description;$('i').src=j.image;$('m').textContent=j.mint;$('h').textContent=j.plan;
+const n=new URLSearchParams(location.search).get('n')||'',$=i=>document.getElementById(i),L=location.hostname==='127.0.0.1',B=L?'':'https://raw.githubusercontent.com/JunYoungChoSFE/coins/main/t/',H=/^#[0-9a-f]{6}$/i;
+if(/^\d+$/.test(n))fetch(B+'m/'+n+'.json').then(r=>r.json()).then(j=>{const e=j.site||{};document.body.className='v'+(n%4);
+if(H.test(e.bg))document.documentElement.style.setProperty('--bg',e.bg);if(H.test(e.accent))document.documentElement.style.setProperty('--ac',e.accent);
+document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name;$('t').textContent='$'+j.symbol;$('d').textContent=e.line||j.description;$('i').src=L?j.image.replace(/^.*\/main\/t\//,''):j.image;$('m').textContent=j.mint;$('h').textContent=j.plan;
+for(const x of e.facts||[]){const l=document.createElement('li');l.textContent=x;$('f').append(l)}
+if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+'), all sold by the creator: ');for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
 $('p').href='https://pump.fun/coin/'+encodeURIComponent(j.mint);if(/^https:\/\/x\.com\//.test(j.twitter))$('x').href=j.twitter;}).catch(()=>{$('n').textContent='Not found'});else $('n').textContent='Not found';
 </script></body></html>
