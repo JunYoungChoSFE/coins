@@ -5,7 +5,7 @@
 #f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:36px 0;padding:0;list-style:none}#f li{background:#ffffff14;border-radius:16px;padding:18px;font-size:18px}.c{font-family:monospace;font-size:13px;word-break:break-all}.s{font-size:14px;opacity:.85}
 .v1 .top{flex-direction:column;text-align:center}.v2 .top{flex-direction:row-reverse}.v2 #i{border-radius:50%}.v3 #i{border-radius:0;border:8px solid var(--ac)}.v3 #f li{border-left:6px solid var(--ac);border-radius:0}.v1 #f li{text-align:center;border:2px solid var(--ac);background:none}
 @media(max-width:700px){.top,.v2 .top{flex-direction:column;text-align:center}}</style></head>
-<body><main><div class="top"><img id="i" alt=""><div><h1 id="n">Loading…</h1><div id="t"></div><p id="d"></p><a class="b" id="p">View on pump.fun</a><a class="b o" id="x">Original post</a></div></div>
+<body><main><div class="top"><img id="i" alt=""><div><h1 id="n">Loading…</h1><div id="t"></div><p id="d"></p><a class="b" id="p">View on pump.fun</a><a class="b o" id="x">Original post</a><a class="b o" id="me" href="https://x.com/JunYoungCho5">Follow the creator on X</a></div></div>
 <ul id="f"></ul><p class="c" id="m"></p>
 <section class="s"><h3>What the creator does</h3><p id="h"></p><p id="o"></p><p>Fan meme inspired by a public post. Not affiliated with or endorsed by the author of that post or any person or company mentioned in it. No roadmap, no team, no promises. Not financial advice.</p></section></main>
 <script>
@@ -14,6 +14,7 @@ if(/^\d+$/.test(n))fetch(B+'m/'+n+'.json').then(r=>r.json()).then(j=>{const e=j.
 if(H.test(e.bg))document.documentElement.style.setProperty('--bg',e.bg);if(H.test(e.accent))document.documentElement.style.setProperty('--ac',e.accent);
 document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name;$('t').textContent='$'+j.symbol;$('d').textContent=e.line||j.description;$('i').src=L?j.image.replace(/^.*\/main\/t\//,''):j.image;$('m').textContent=j.mint;$('h').textContent=j.plan;
 for(const x of e.facts||[]){const l=document.createElement('li');l.textContent=x;$('f').append(l)}
-if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+'), all sold by the creator: ');for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
+if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+')'+(+n>26?'. In coins up to #26 the creator held a first buy and sold it; from #27 on the creator buys none: ':', all sold by the creator: '));for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
+if(/^https:\/\//.test(e.photo||'')){const a=document.createElement('a');a.href=e.photo;a.textContent='Photo: public domain source';$('o').append(document.createElement('br'),a)}
 $('p').href='https://pump.fun/coin/'+encodeURIComponent(j.mint);if(/^https:\/\/x\.com\//.test(j.twitter))$('x').href=j.twitter;}).catch(()=>{$('n').textContent='Not found'});else $('n').textContent='Not found';
 </script></body></html>
