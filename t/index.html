@@ -12,7 +12,7 @@
 const n=new URLSearchParams(location.search).get('n')||'',$=i=>document.getElementById(i),L=location.hostname==='127.0.0.1',B=L?'':'https://raw.githubusercontent.com/JunYoungChoSFE/coins/main/t/',H=/^#[0-9a-f]{6}$/i;
 if(/^\d+$/.test(n))fetch(B+'m/'+n+'.json').then(r=>r.json()).then(j=>{const e=j.site||{};document.body.className='v'+(n%4);
 if(H.test(e.bg))document.documentElement.style.setProperty('--bg',e.bg);if(H.test(e.accent))document.documentElement.style.setProperty('--ac',e.accent);
-document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name;$('t').textContent='$'+j.symbol;$('d').textContent=e.line||j.description;$('i').src=L?j.image.replace(/^.*\/main\/t\//,''):j.image;$('m').textContent=j.mint;$('h').textContent=j.plan;
+document.title=j.name+' ($'+j.symbol+')';$('n').textContent=j.name;$('t').textContent='$'+j.symbol;$('d').textContent=e.line||j.description;$('i').src=L?j.image.replace(/^.*\/main\/t\//,''):j.image;$('m').textContent=j.mint;if(j.status){const u=document.createElement('b');u.textContent=j.status;$('h').append(u,document.createElement('br'),document.createElement('br'))}$('h').append(j.plan);
 for(const x of e.facts||[]){const l=document.createElement('li');l.textContent=x;$('f').append(l)}
 if((e.prev||[]).length){$('o').append('Earlier coins by the same creator ('+e.prev.length+')'+(+n>26?'. What the creator bought and sold in each is on its page: ':', all sold by the creator: '));for(const[k,s]of e.prev){const a=document.createElement('a');a.href='?n='+(+k);a.textContent='$'+s;$('o').append(a,' ')}}
 if(/^https:\/\//.test(e.photo||'')){const a=document.createElement('a');a.href=e.photo;a.textContent='Photo: public domain source';$('o').append(document.createElement('br'),a)}
