@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gulp eats every new coin</title>
+<meta name="description" content="A monster that eats every new pump.fun coin the second it launches. Yours hatches when you open the page.">
+<meta property="og:title" content="Gulp eats every new coin"><meta property="og:description" content="It eats every new pump.fun coin the second it launches. Yours hatches when you open the page.">
+<meta property="og:image" content="https://junyoungchosfe.github.io/coins/gulp/og.png"><meta property="og:url" content="https://junyoungchosfe.github.io/coins/gulp/"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sun:#ffd23f;--ink:#10291c;--red:#d92b2b;--green:#1f7a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sun);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px}
+h1{font:400 clamp(34px,6vw,52px)/1.05 Chango,Impact,sans-serif;margin:0}
+h2{font:400 22px/1.1 Chango,Impact,sans-serif;margin:0 0 10px}
+p{margin:6px 0 0;max-width:62ch}
+#stage{position:relative;height:clamp(350px,min(58vh,95vw),600px);margin-top:8px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.low{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:32px;border-top:4px solid var(--ink);padding-top:22px}
+.row{display:grid;grid-template-columns:minmax(0,8em) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-weight:800}
+.row i{height:18px;background:var(--green);border-radius:9px;display:block}
+.row:first-of-type i{background:var(--red)}
+form{display:flex;gap:8px;margin-top:4px}
+input{flex:1;height:46px;font:800 16px Nunito,sans-serif;border:3px solid var(--ink);border-radius:23px;padding:0 16px;background:#fff;color:var(--ink);text-transform:uppercase}
+button{height:46px;border:0;border-radius:23px;padding:0 20px;font:800 16px Nunito,sans-serif;background:var(--ink);color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#big{font:400 clamp(34px,5vw,46px)/1 Chango,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.b{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.b a{height:46px;line-height:40px;border:3px solid var(--ink);border-radius:23px;padding:0 18px;font-weight:800;text-decoration:none}a{color:inherit}
+small{font-size:14px;display:block;margin-top:22px}
+</style></head><body><main>
+<h1>Gulp eats every new coin</h1>
+<p>Every new pump.fun coin drops in the second it launches and becomes part of its body. Yours hatched when you opened this page.</p>
+<div id="stage"><canvas id="c" role="img" aria-label="A round green monster catching falling coins in its mouth"></canvas></div>
+<section class="low">
+<div><h2>Eaten so far</h2><div id="big">0</div><p id="last">Looking for food.</p><p class="b"><button id="save" type="button">Save picture</button> <a id="post" target="_blank" rel="noopener">Post yours</a></p></div>
+<div><h2>Tastes of</h2><div id="top"></div></div>
+<div><h2>Did it eat yours?</h2><form id="f"><input id="q" maxlength="9" placeholder="Ticker" aria-label="Ticker" autocomplete="off"><button>Look inside</button></form><p id="a" role="status">Launch while this page is open and Gulp will swallow it.</p></div>
+</section>
+<small>Live launches come from the PumpPortal feed. Your Gulp lives in this browser and only eats while the page is open. Rude names show as ???. Gulp has no coin. Made by <a href="https://x.com/JunYoungCho5">@JunYoungCho5</a>.</small>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const C=['#ff7a59','#fff3d6','#6fd3e8','#ff9ecb','#ffffff','#f6a821'];
+let W=0,H=0,n=0,body=[],cnt={},air=[],chew=0,food=[],live=false,say='',sayT=0,hit='',hitT=0,look=0,burp=0,last=0,next=.4,crumbs=[];
+const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(()=>{size();draw(T)});ro.observe(cv);size();
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const rad=()=>Math.min(W*.4,H*.37)*(.74+.26*Math.min(1,Math.log10(n+1)/3.2));
+const talk=(s,t=2.6)=>{say=s;sayT=t};
+function eat(f,quiet){const[s,k]=f;n++;cnt[s]=(cnt[s]||0)+1;
+  body.push({s,c:C[hash(s)%C.length],p:quiet?1:0});if(body.length>190)body.shift();
+  if(quiet)return;chew=.55;
+  for(let i=0;i<5;i++)crumbs.push({x:(Math.random()-.5)*40,y:0,vx:(Math.random()-.5)*160,vy:-80-Math.random()*90,t:.7,c:C[hash(s)%C.length]});
+  if(s!=='???'&&(cnt[s]===3||cnt[s]===5||cnt[s]%10===0))talk(s+' again? That is '+cnt[s]+' now.');
+  else if(k>=3){burp=.7;talk(k.toFixed(1)+' SOL first bite. Excuse me.')}
+  else if(n===1)talk('My first one.');
+  else if(n%25===0)talk(n+' coins and still hungry.');
+  panel(s)}
+function panel(s){$('post').href='https://x.com/intent/post?text='+encodeURIComponent('My Gulp has eaten '+n+' new coins'+(s&&s!=='???'?'. Last one was '+s+'.':'.'))+'&url='+encodeURIComponent('https://junyoungchosfe.github.io/coins/gulp/');$('big').textContent=n.toLocaleString('en-US');if(s)$('last').textContent='Just swallowed '+s+'.';
+  const t=Object.entries(cnt).filter(a=>a[0]!=='???').sort((a,b)=>b[1]-a[1]).slice(0,5),m=t[0]?t[0][1]:1;
+  $('top').replaceChildren(...t.map(([k,v])=>{const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('i'),c=document.createElement('span');r.className='row';a.textContent=k;b.style.width=v/m*100+'%';c.textContent=v;r.append(a,b,c);return r}))}
+const blob=(cx,cy,R,t,k=1)=>{g.beginPath();for(let i=0;i<=60;i++){const a=i/60*Math.PI*2,w=1+.022*Math.sin(a*3+t*2)+.016*Math.sin(a*5-t*1.4),y=Math.sin(a),sq=chew>0?.05*Math.sin(chew*22):0;
+  const X=cx+Math.cos(a)*R*k*w*(1.1+sq),Y=cy+y*R*k*w*(y>0?.86:1-sq);i?g.lineTo(X,Y):g.moveTo(X,Y)}g.closePath()};
+function draw(t){g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';const R=rad(),cx=W/2,cy=H-R*.9-14,my=cy-R*.38;
+  g.fillStyle='#ffe07a';g.beginPath();g.arc(cx,cy-R*.1,Math.min(R*1.55,W/2),0,7);g.fill();
+  g.fillStyle='#e0a92b';g.beginPath();g.ellipse(cx,H-14,R*1.18,12,0,0,7);g.fill();
+  g.fillStyle='#17613a';for(const s of[-1,1]){g.beginPath();g.ellipse(cx+s*R*.5,H-18,R*.27,R*.1,0,0,7);g.fill();
+    g.beginPath();g.moveTo(cx+s*R*.36,cy-R*.84);g.quadraticCurveTo(cx+s*R*.62,cy-R*1.34,cx+s*R*.86,cy-R*1.2);g.quadraticCurveTo(cx+s*R*.72,cy-R*.9,cx+s*R*.74,cy-R*.58);g.fill()}
+  blob(cx,cy,R,t);g.fillStyle='#1f7a4a';g.fill();g.save();g.clip();
+  g.fillStyle='#17613a';g.beginPath();g.ellipse(cx+R*.55,cy+R*.35,R*.95,R*1.15,.3,0,7);g.fill();
+  g.fillStyle='#279158';g.beginPath();g.ellipse(cx-R*.12,cy+R*.02,R*1.0,R*.98,0,0,7);g.fill();
+  // belly made of what it ate
+  const fs=Math.max(9,R*.072);g.textAlign='center';g.textBaseline='middle';
+  for(const top of[0,1])body.forEach((b,i)=>{if((hitT>0&&b.s===hit)!=top)return;b.p=Math.min(1,b.p+.05);const a=i*2.39996,d=Math.sqrt((i+.5)/190)*R*.98,x=cx+Math.cos(a)*d*1.02,y=cy+R*.42+Math.sin(a)*d*.62;if(y<my+R*.27)return;
+    const on=hitT>0&&b.s===hit,z=fs*b.p*(on?1.5+.2*Math.sin(t*9):1);g.font='800 '+z+'px Nunito,sans-serif';const w=g.measureText(b.s).width+z*.9;
+    g.fillStyle=on?'#d92b2b':b.c;g.beginPath();g.roundRect(x-w/2,y-z*.75,w,z*1.5,z*.75);g.fill();g.fillStyle=on?'#fff':'#10291c';g.fillText(b.s,x,y+.5)});
+  g.restore();
+  // mouth
+  const near=air.reduce((m,f)=>Math.max(m,f.y/my),0),op=chew>0?.25+.35*Math.abs(Math.sin(chew*18)):.3+.7*Math.max(0,(near-.35)/.65),mw=R*.52,mh=R*.27*op+4;
+  g.fillStyle='#4a0f16';g.beginPath();g.ellipse(cx,my,mw,mh,0,0,7);g.fill();g.save();g.clip();
+  g.fillStyle='#d92b2b';g.beginPath();g.ellipse(cx,my+mh*.95,mw*.62,mh*.75,0,0,7);g.fill();g.fillStyle='#fff';
+  for(let i=-3;i<=3;i++){const x=cx+i*mw*.27,s=mw*.13;g.beginPath();g.moveTo(x-s,my-mh-2);g.lineTo(x+s,my-mh-2);g.lineTo(x,my-mh*.35);g.fill()}g.restore();
+  // eyes
+  const tg=air[0],lx=tg?(tg.x-cx)/W*2:Math.sin(t*.7)*.5,ly=tg?-.7:0;look+=(lx-look)*.1;const bl=(t%4.3)<.13?.1:1;
+  for(const s of[-1,1]){const x=cx+s*R*.27,y=cy-R*.82;g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,R*.17,R*.19*bl,0,0,7);g.fill();if(bl===1){g.fillStyle='#10291c';g.beginPath();g.arc(x+look*R*.09,y+ly*R*.07,R*.08,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+look*R*.09-R*.025,y+ly*R*.07-R*.03,R*.025,0,7);g.fill()}}
+  // falling coins
+  for(const f of air){const z=Math.max(15,R*.115);g.save();g.translate(f.x,f.y);g.rotate(f.r);g.font='800 '+z+'px Nunito,sans-serif';const w=g.measureText(f.f[0]).width+z*1.4;
+    g.fillStyle='#10291c';g.beginPath();g.roundRect(-w/2,-z*.95+4,w,z*1.9,z);g.fill();g.fillStyle=C[hash(f.f[0])%C.length];g.beginPath();g.roundRect(-w/2,-z*.95,w,z*1.9,z);g.fill();g.fillStyle='#10291c';g.fillText(f.f[0],0,1);g.restore()}
+  for(const p of crumbs){g.fillStyle=p.c;g.beginPath();g.arc(cx+p.x,my+p.y,4,0,7);g.fill()}
+  if(burp>0){g.strokeStyle='#17613a';g.lineWidth=4;for(let i=1;i<4;i++){g.globalAlpha=burp;g.beginPath();g.arc(cx+mw,my,(1-burp)*60+i*14,-.6,.6);g.stroke()}g.globalAlpha=1}
+  if(sayT>0&&say){const z=Math.max(14,Math.min(18,W*.022));g.font='800 '+z+'px Nunito,sans-serif';const w=Math.min(W-16,g.measureText(say).width+30),x=Math.max(w/2+8,Math.min(W-w/2-8,cx+R*.75)),y=Math.max(z*1.5,cy-R*1.42);
+    g.fillStyle='#fff';g.beginPath();g.roundRect(x-w/2,y-z*1.2,w,z*2.4,z*1.2);g.fill();g.fillStyle='#10291c';g.fillText(say,x,y,w-20)}
+}
+let T=0;
+const BAD=/n[i1]gg|fagg?|hitler|nazi|cum|sex|porn|dick|cock|puss[iy]|rape|cunt|retard|pedo|epst|slut|whore|tits|kkk|nude/i;
+const clean=t=>{t=String(t||'').trim().toUpperCase();return /^[\p{L}\p{N}]{1,10}$/u.test(t)&&!BAD.test(t)?t:'???'};
+const save=()=>{try{const c=Object.fromEntries(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3000));localStorage.setItem('gulp1',JSON.stringify({n,cnt:c,b:body.map(x=>x.s)}))}catch{}};
+let wait=2;
+function feed(){let w,beat;const again=()=>{clearTimeout(beat);if(!w)return;w.onclose=null;w.close();w=null;live=false;$('last').textContent='The feed went quiet. Trying again.';setTimeout(feed,wait*1000);wait=Math.min(60,wait*2)};
+  w=new WebSocket('wss://pumpportal.fun/api/data');w.onopen=()=>{w.send('{"method":"subscribeNewToken"}');beat=setTimeout(again,60000)};w.onclose=again;
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.txType!=='create'||(m.pool&&m.pool!=='pump'))return;live=true;wait=2;clearTimeout(beat);beat=setTimeout(again,60000);
+    const f=[clean(m.symbol),+m.solAmount||0];if(document.hidden||calm){eat(f,true);body.forEach(b=>b.p=1);panel(f[0]);if(calm)draw(1)}else{food.push(f);while(food.length>12)eat(food.shift(),true)}}}
+function step(dt){T+=dt;const my=H-rad()*1.28-14;next-=dt;
+  if(next<=0&&food.length){air.push({f:food.shift(),x:W/2+(Math.random()-.5)*W*.7,y:-20,v:60,r:(Math.random()-.5)*.6,x0:0});next=food.length>3?.35:.6}
+  for(const f of air){f.v+=230*dt;f.y+=f.v*dt;f.x+=(W/2-f.x)*Math.min(1,dt*2.6*(.3+f.y/my));f.r*=1-dt}
+  air=air.filter(f=>{if(f.y<my)return true;eat(f.f);return false});
+  for(const p of crumbs){p.t-=dt;p.vy+=400*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}crumbs=crumbs.filter(p=>p.t>0);
+  chew=Math.max(0,chew-dt);sayT-=dt;hitT-=dt;burp=Math.max(0,burp-dt)}
+try{const o=JSON.parse(localStorage.getItem('gulp1'));if(o&&o.n>0){n=o.n;cnt=o.cnt;body=o.b.map(s=>({s,c:C[hash(s)%C.length],p:1}));talk('You came back. I am starving.')}}catch{}
+panel();if(!n)$('big').textContent='0';feed();setInterval(save,5000);addEventListener('pagehide',save);
+if(calm)draw(1);else requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw(T);requestAnimationFrame(f)});
+$('save').addEventListener('click',()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d');x.fillStyle='#ffd23f';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,0);x.fillStyle='#10291c';x.font='800 '+Math.round(o.width*.03)+'px Nunito,sans-serif';x.fillText('Eaten so far: '+n.toLocaleString('en-US'),o.width*.03,o.width*.05);const a=document.createElement('a');a.download='my-gulp.png';a.href=o.toDataURL('image/png');a.click()});
+$('f').addEventListener('submit',e=>{e.preventDefault();const s=$('q').value.trim().toUpperCase().replace(/^\$/,'');if(!s)return;hit=s;hitT=6;const k=cnt[s]||0;
+  $('a').textContent=k?s+' is in there, '+k+(k===1?' time.':' times.')+(body.some(b=>b.s===s)?' Look for the red one.':' It is digested by now.'):'No '+s+' yet, at least not while this page was open.';talk(k?'Yes. I remember '+s+'.':s+'? Not yet. Is it tasty?',4);if(calm)draw(1)});
+window.gulp={step,draw,eat,panel,t:()=>T,n:()=>n};
+}
+</script></body></html>
