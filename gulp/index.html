@@ -34,7 +34,7 @@ small{font-size:14px;display:block;margin-top:22px}
 <section class="low">
 <div><h2>Eaten so far</h2><div id="big">0</div><p id="last">Looking for food.</p><p class="b"><button id="save" type="button">Save picture</button> <a id="post" target="_blank" rel="noopener">Post yours</a></p></div>
 <div><h2>Tastes of</h2><div id="top"></div></div>
-<div><h2>Did it eat yours?</h2><form id="f"><input id="q" maxlength="9" placeholder="Ticker" aria-label="Ticker" autocomplete="off"><button>Look inside</button></form><p id="a" role="status">Launch while this page is open and Gulp will swallow it.</p></div>
+<div><h2>Did it eat yours?</h2><form id="f"><input id="q" maxlength="12" placeholder="Ticker" aria-label="Ticker" autocomplete="off"><button>Look inside</button></form><p id="a" role="status">Launch while this page is open and Gulp will swallow it.</p></div>
 </section>
 <small>Live launches come from the PumpPortal feed. Your Gulp lives in this browser and only eats while the page is open. Rude names show as ???. Gulp has no coin. Made by <a href="https://x.com/JunYoungCho5">@JunYoungCho5</a>.</small>
 </main>
@@ -94,7 +94,7 @@ function draw(t){g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middl
 }
 let T=0;
 const BAD=/n[i1]gg|fagg?|hitler|nazi|cum|sex|porn|dick|cock|puss[iy]|rape|cunt|retard|pedo|epst|slut|whore|tits|kkk|nude/i;
-const clean=t=>{t=String(t||'').trim().toUpperCase();return /^[\p{L}\p{N}]{1,10}$/u.test(t)&&!BAD.test(t)?t:'???'};
+const clean=t=>{t=String(t||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');return t&&!BAD.test(t)?[...t].slice(0,12).join(''):'???'};
 const save=()=>{try{const c=Object.fromEntries(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3000));localStorage.setItem('gulp1',JSON.stringify({n,cnt:c,b:body.map(x=>x.s)}))}catch{}};
 let wait=2;
 function feed(){let w,beat;const again=()=>{clearTimeout(beat);if(!w)return;w.onclose=null;w.close();w=null;live=false;$('last').textContent='The feed went quiet. Trying again.';setTimeout(feed,wait*1000);wait=Math.min(60,wait*2)};
@@ -111,7 +111,7 @@ try{const o=JSON.parse(localStorage.getItem('gulp1'));if(o&&o.n>0){n=o.n;cnt=o.c
 panel();if(!n)$('big').textContent='0';feed();setInterval(save,5000);addEventListener('pagehide',save);
 if(calm)draw(1);else requestAnimationFrame(function f(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);draw(T);requestAnimationFrame(f)});
 $('save').addEventListener('click',()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d');x.fillStyle='#ffd23f';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,0);x.fillStyle='#10291c';x.font='800 '+Math.round(o.width*.03)+'px Nunito,sans-serif';x.fillText('Eaten so far: '+n.toLocaleString('en-US'),o.width*.03,o.width*.05);const a=document.createElement('a');a.download='my-gulp.png';a.href=o.toDataURL('image/png');a.click()});
-$('f').addEventListener('submit',e=>{e.preventDefault();const s=$('q').value.trim().toUpperCase().replace(/^\$/,'');if(!s)return;hit=s;hitT=6;const k=cnt[s]||0;
+$('f').addEventListener('submit',e=>{e.preventDefault();const s=$('q').value.trim().toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');if(!s)return;hit=s;hitT=6;const k=cnt[s]||0;
   $('a').textContent=k?s+' is in there, '+k+(k===1?' time.':' times.')+(body.some(b=>b.s===s)?' Look for the red one.':' It is digested by now.'):'No '+s+' yet, at least not while this page was open.';talk(k?'Yes. I remember '+s+'.':s+'? Not yet. Is it tasty?',4);if(calm)draw(1)});
 window.gulp={step,draw,eat,panel,t:()=>T,n:()=>n};
 }
