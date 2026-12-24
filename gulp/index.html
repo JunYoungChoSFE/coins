@@ -31,7 +31,7 @@ small{font-size:14px;display:block;margin-top:22px}
 </style></head><body><main>
 <h1>Gulp eats every new coin</h1>
 <p>Every new pump.fun coin drops in the second it launches and becomes part of its body. Yours hatched when you opened this page.</p>
-<div id="coin" hidden><div><b>GULPASAUR</b> is Gulp's coin on pump.fun. Buys drop in as gold coins (when trading gets busy, Gulp misses some), and Gulp grows a new part as the curve sells: back spikes at 5%, a tail at 20%, wings at 50%, a crown at 80%, a golden glow at 100%.</div><code id="ca"></code><div><button id="cp" type="button">Copy address</button><a id="pf" target="_blank" rel="noopener">Open on pump.fun</a><a id="lk" target="_blank" rel="noopener" hidden>Lock proof</a></div><div id="lt"></div><div id="st"></div></div>
+<div id="coin" hidden><div><b>GULPASAUR</b> is Gulp's coin on pump.fun. Buys drop in as gold coins (when trading gets busy, Gulp misses some), and Gulp grows a new part as the curve sells: back spikes at 5%, a tail at 20%, wings at 50%, a crown at 80%, a golden glow at 100%. If people sell, parts go away again.</div><code id="ca"></code><div><button id="cp" type="button">Copy address</button><a id="pf" target="_blank" rel="noopener">Open on pump.fun</a><a id="lk" target="_blank" rel="noopener" hidden>Lock proof</a></div><div id="lt"></div><div id="st"></div></div>
 <div id="stage"><canvas id="c" role="img" aria-label="A round green monster catching falling coins in its mouth"></canvas></div>
 <section class="low">
 <div><h2>Eaten so far</h2><div id="big">0</div><p id="last">Looking for food.</p><p class="b"><button id="save" type="button">Save picture</button> <a id="post" target="_blank" rel="noopener">Post yours</a></p></div>
@@ -121,8 +121,8 @@ async function trades(){if(!coin||busy)return;busy=true;try{const g=await rpc('g
       if(k>=.001){const f=['+'+k.toFixed(2)+' SOL',k,1];if(document.hidden||calm){eat(f,true);if(calm)draw(1)}else food.unshift(f)}}}
   else if(!seen&&g)seen=undefined}catch{}busy=false}
 const START=793100000e6;
-async function grow(){if(!coin||!coin.curve)return;try{const r=await rpc('getTokenAccountsByOwner',[coin.curve,{mint:coin.mint},{encoding:'jsonParsed',commitment:'confirmed'}]);
-  const left=(r.value||[]).reduce((a,x)=>a+ +x.account.data.parsed.info.tokenAmount.amount,0);sold=Math.max(0,Math.min(100,(1-left/START)*100));
+async function grow(){if(!coin||!coin.curve)return;try{const r=await rpc('getAccountInfo',[coin.curve,{encoding:'base64',commitment:'confirmed'}]);
+  if(!r||!r.value)return;const v=new DataView(Uint8Array.from(atob(r.value.data[0]),c=>c.charCodeAt(0)).buffer);sold=v.getUint8(48)?100:Math.max(0,Math.min(99.9,(1-Number(v.getBigUint64(24,true))/START)*100));
   const ns=STEPS.filter(x=>sold>=x).length;if(ns>stage&&grow.ready){grew=2.5;talk('I grew '+PARTS[ns-1]+'!',5)}stage=ns;grow.ready=1;
   $('st').textContent='Growth '+stage+' of 5. The curve is '+sold.toFixed(1)+'% sold.'+(stage<5?' At '+STEPS[stage]+'% Gulp grows '+PARTS[stage]+'.':' Gulp is fully grown.');if(calm)draw(1)}catch{}}
 const watch=()=>{if(coin&&!watch.on){watch.on=1;trades();setInterval(trades,10000);grow();setInterval(grow,30000)}};
