@@ -105,18 +105,18 @@ const RPCS=['https://solana-rpc.publicnode.com','https://api.mainnet-beta.solana
 const rpc=async(m,p)=>{for(let i=0;i<RPCS.length;i++){try{const r=await fetch(RPCS[ri],{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})});if(r.ok){const j=await r.json();if(!j.error)return j.result}}catch{}ri=(ri+1)%RPCS.length}throw 0};
 const buyOf=(t,mint)=>{if(!t||!t.meta||t.meta.err)return 0;const W='So11111111111111111111111111111111111111112',d={},w={};
   for(const[L,g]of[[t.meta.preTokenBalances,-1],[t.meta.postTokenBalances,1]])for(const b of L||[]){if(b.mint===mint)d[b.owner]=(d[b.owner]||0)+g*+b.uiTokenAmount.amount;if(b.mint===W)w[b.owner]=(w[b.owner]||0)+g*+b.uiTokenAmount.amount}
-  const K=t.transaction.message.accountKeys,pool=Object.keys(d).sort((x,y)=>d[x]-d[y])[0];if(!pool||d[pool]>=0)return 0;
-  const i=K.findIndex(k=>k.pubkey===pool);if(i>=0&&K[i].signer)return 0;const lam=i<0?0:t.meta.postBalances[i]-t.meta.preBalances[i];return Math.max(w[pool]||0,lam,0)/1e9};
+  const K=t.transaction.message.accountKeys,known=[coin.curve,coin.pool].filter(Boolean),pool=known.length?known.find(x=>d[x]<0):Object.keys(d).sort((x,y)=>d[x]-d[y])[0];if(!pool||d[pool]>=0)return 0;
+  const i=K.findIndex(k=>k.pubkey===pool);if(!known.length&&i>=0&&K[i].signer)return 0;const lam=i<0?0:t.meta.postBalances[i]-t.meta.preBalances[i];return Math.max(w[pool]||0,lam,0)/1e9};
 let seen=null,busy=false;
-async function trades(){if(!coin||busy)return;busy=true;try{const g=await rpc('getSignaturesForAddress',[coin.mint,seen?{limit:20,until:seen}:{limit:1}]);
-  if(g&&g.length){const fresh=seen?g.filter(x=>!x.err).reverse().slice(-6):[];seen=g[0].signature;
-    for(const x of fresh){const k=buyOf(await rpc('getTransaction',[x.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1,commitment:'confirmed'}]),coin.mint);
+async function trades(){if(!coin||busy)return;busy=true;try{const g=await rpc('getSignaturesForAddress',[coin.mint,seen?{limit:60,until:seen}:{limit:1}]);
+  if(g&&g.length){const fresh=seen?g.filter(x=>!x.err).reverse().slice(-30):[];seen=g[0].signature;
+    for(const x of fresh){let k=0;try{k=buyOf(await rpc('getTransaction',[x.signature,{encoding:'jsonParsed',maxSupportedTransactionVersion:1,commitment:'confirmed'}]),coin.mint)}catch{}
       if(k>=.001){const f=['+'+k.toFixed(2)+' SOL',k,1];if(document.hidden||calm){eat(f,true);if(calm)draw(1)}else food.unshift(f)}}}
   else if(!seen&&g)seen=undefined}catch{}busy=false}
 const watch=()=>{if(coin&&!watch.on){watch.on=1;trades();setInterval(trades,10000)}};
 const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const tq=new URLSearchParams(location.search).get('watch');if(B58.test(tq||'')){coin={mint:tq,test:1};watch()}
-else fetch('coin.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c||!B58.test(c.mint||''))return;coin=c;$('coin').hidden=false;$('ca').textContent=c.mint;$('pf').href='https://pump.fun/coin/'+c.mint;$('nc').textContent="Gulp's coin is GULPASAUR.";
+const qs=new URLSearchParams(location.search),tq=qs.get('watch'),ok=v=>B58.test(v||'')?v:'';if(ok(tq)){coin={mint:tq,test:1,curve:ok(qs.get('curve')),pool:ok(qs.get('pool'))};watch()}
+else fetch('coin.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c||!B58.test(c.mint||''))return;coin={...c,curve:B58.test(c.curve||'')?c.curve:'',pool:B58.test(c.pool||'')?c.pool:''};$('coin').hidden=false;$('ca').textContent=c.mint;$('pf').href='https://pump.fun/coin/'+c.mint;$('nc').textContent="Gulp's coin is GULPASAUR.";
   $('cp').addEventListener('click',()=>navigator.clipboard.writeText(c.mint).then(()=>{$('cp').textContent='Copied'}));
   if(B58.test(c.escrow||'')){$('lk').hidden=false;$('lk').href='https://solscan.io/account/'+c.escrow;$('lt').textContent='The maker bought '+(+c.devBuy||0)+' SOL at launch and locked all of it until '+new Date(c.lockedUntil*1000).toUTCString().slice(5,22)+' UTC. It cannot be sold before then.'}
   watch()}).catch(()=>{});
