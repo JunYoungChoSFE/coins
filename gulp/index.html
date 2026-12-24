@@ -26,21 +26,24 @@ button{height:46px;border:0;border-radius:23px;padding:0 20px;font:800 16px Nuni
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 #big{font:400 clamp(34px,5vw,46px)/1 Chango,Impact,sans-serif;font-variant-numeric:tabular-nums}
 .b{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.b a{height:46px;line-height:40px;border:3px solid var(--ink);border-radius:23px;padding:0 18px;font-weight:800;text-decoration:none}a{color:inherit}
+#coin{margin-top:12px;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;background:#fff3d6;max-width:860px}#coin b{font-weight:800}#coin code{font:800 14px ui-monospace,monospace;overflow-wrap:anywhere}#coin a,#coin button{display:inline-block;height:34px;line-height:28px;border:3px solid var(--ink);border-radius:17px;padding:0 12px;font:800 14px Nunito,sans-serif;text-decoration:none;background:none;color:var(--ink);margin:6px 6px 0 0}
 small{font-size:14px;display:block;margin-top:22px}
 </style></head><body><main>
 <h1>Gulp eats every new coin</h1>
 <p>Every new pump.fun coin drops in the second it launches and becomes part of its body. Yours hatched when you opened this page.</p>
+<div id="coin" hidden><div><b>GULPASAUR</b> is Gulp's coin on pump.fun. Buy some and your buy drops in as a gold coin.</div><code id="ca"></code><div><button id="cp" type="button">Copy address</button><a id="pf" target="_blank" rel="noopener">Open on pump.fun</a><a id="lk" target="_blank" rel="noopener" hidden>Lock proof</a></div><div id="lt"></div></div>
 <div id="stage"><canvas id="c" role="img" aria-label="A round green monster catching falling coins in its mouth"></canvas></div>
 <section class="low">
 <div><h2>Eaten so far</h2><div id="big">0</div><p id="last">Looking for food.</p><p class="b"><button id="save" type="button">Save picture</button> <a id="post" target="_blank" rel="noopener">Post yours</a></p></div>
 <div><h2>Tastes of</h2><div id="top"></div></div>
 <div><h2>Did it eat yours?</h2><form id="f"><input id="q" maxlength="12" placeholder="Ticker" aria-label="Ticker" autocomplete="off"><button>Look inside</button></form><p id="a" role="status">Launch while this page is open and Gulp will swallow it.</p></div>
 </section>
-<small>Live launches come from the PumpPortal feed. Your Gulp lives in this browser and only eats while the page is open. Rude names show as ???. Gulp has no coin. Made by <a href="https://x.com/JunYoungCho5">@JunYoungCho5</a>.</small>
+<small>Live launches come from the PumpPortal feed. Your Gulp lives in this browser and only eats while the page is open. Rude names show as ???. <span id="nc">Gulp has no coin.</span> Made by <a href="https://x.com/JunYoungCho5">@JunYoungCho5</a>.</small>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const GOLD='#f6c21a';let coin=null,sock=null;
 const C=['#ff7a59','#fff3d6','#6fd3e8','#ff9ecb','#ffffff','#f6a821'];
 let W=0,H=0,n=0,body=[],cnt={},air=[],chew=0,food=[],live=false,say='',sayT=0,hit='',hitT=0,look=0,burp=0,last=0,next=.4,crumbs=[];
 const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
@@ -48,7 +51,8 @@ const ro=new ResizeObserver(()=>{size();draw(T)});ro.observe(cv);size();
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const rad=()=>Math.min(W*.4,H*.37)*(.74+.26*Math.min(1,Math.log10(n+1)/3.2));
 const talk=(s,t=2.6)=>{say=s;sayT=t};
-function eat(f,quiet){const[s,k]=f;n++;cnt[s]=(cnt[s]||0)+1;
+function eat(f,quiet){const[s,k,gold]=f;if(gold){body.push({s,c:GOLD,p:quiet?1:0});if(body.length>190)body.shift();if(!quiet){chew=.55;burp=.7;talk('Someone fed me '+k.toFixed(2)+' SOL of GULPASAUR.',4)}$('last').textContent='Just swallowed a '+k.toFixed(2)+' SOL buy of GULPASAUR.';return}
+  n++;cnt[s]=(cnt[s]||0)+1;
   body.push({s,c:C[hash(s)%C.length],p:quiet?1:0});if(body.length>190)body.shift();
   if(quiet)return;chew=.55;
   for(let i=0;i<5;i++)crumbs.push({x:(Math.random()-.5)*40,y:0,vx:(Math.random()-.5)*160,vy:-80-Math.random()*90,t:.7,c:C[hash(s)%C.length]});
@@ -86,7 +90,7 @@ function draw(t){g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middl
   for(const s of[-1,1]){const x=cx+s*R*.27,y=cy-R*.82;g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,R*.17,R*.19*bl,0,0,7);g.fill();if(bl===1){g.fillStyle='#10291c';g.beginPath();g.arc(x+look*R*.09,y+ly*R*.07,R*.08,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+look*R*.09-R*.025,y+ly*R*.07-R*.03,R*.025,0,7);g.fill()}}
   // falling coins
   for(const f of air){const z=Math.max(15,R*.115);g.save();g.translate(f.x,f.y);g.rotate(f.r);g.font='800 '+z+'px Nunito,sans-serif';const w=g.measureText(f.f[0]).width+z*1.4;
-    g.fillStyle='#10291c';g.beginPath();g.roundRect(-w/2,-z*.95+4,w,z*1.9,z);g.fill();g.fillStyle=C[hash(f.f[0])%C.length];g.beginPath();g.roundRect(-w/2,-z*.95,w,z*1.9,z);g.fill();g.fillStyle='#10291c';g.fillText(f.f[0],0,1);g.restore()}
+    g.fillStyle='#10291c';g.beginPath();g.roundRect(-w/2,-z*.95+4,w,z*1.9,z);g.fill();g.fillStyle=f.f[2]?GOLD:C[hash(f.f[0])%C.length];g.beginPath();g.roundRect(-w/2,-z*.95,w,z*1.9,z);g.fill();g.fillStyle='#10291c';g.fillText(f.f[0],0,1);g.restore()}
   for(const p of crumbs){g.fillStyle=p.c;g.beginPath();g.arc(cx+p.x,my+p.y,4,0,7);g.fill()}
   if(burp>0){g.strokeStyle='#17613a';g.lineWidth=4;for(let i=1;i<4;i++){g.globalAlpha=burp;g.beginPath();g.arc(cx+mw,my,(1-burp)*60+i*14,-.6,.6);g.stroke()}g.globalAlpha=1}
   if(sayT>0&&say){const z=Math.max(14,Math.min(18,W*.022));g.font='800 '+z+'px Nunito,sans-serif';const w=Math.min(W-16,g.measureText(say).width+30),x=Math.max(w/2+8,Math.min(W-w/2-8,cx+R*.75)),y=Math.max(z*1.5,cy-R*1.42);
@@ -97,9 +101,16 @@ const BAD=/n[i1]gg|fagg?|hitler|nazi|cum|sex|porn|dick|cock|puss[iy]|rape|cunt|r
 const clean=t=>{t=String(t||'').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'');return t&&!BAD.test(t)?[...t].slice(0,12).join(''):'???'};
 const save=()=>{try{const c=Object.fromEntries(Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3000));localStorage.setItem('gulp1',JSON.stringify({n,cnt:c,b:body.map(x=>x.s)}))}catch{}};
 let wait=2;
+const watch=()=>{if(coin&&sock&&sock.readyState===1)sock.send(JSON.stringify({method:'subscribeTokenTrade',keys:[coin.mint]}))};
+const B58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+fetch('coin.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c||!B58.test(c.mint||''))return;coin=c;$('coin').hidden=false;$('ca').textContent=c.mint;$('pf').href='https://pump.fun/coin/'+c.mint;$('nc').textContent="Gulp's coin is GULPASAUR.";
+  $('cp').addEventListener('click',()=>navigator.clipboard.writeText(c.mint).then(()=>{$('cp').textContent='Copied'}));
+  if(B58.test(c.escrow||'')){$('lk').hidden=false;$('lk').href='https://solscan.io/account/'+c.escrow;$('lt').textContent='The maker bought '+(+c.devBuy||0)+' SOL at launch and locked all of it until '+new Date(c.lockedUntil*1000).toUTCString().slice(5,22)+' UTC. It cannot be sold before then.'}
+  watch()}).catch(()=>{});
 function feed(){let w,beat;const again=()=>{clearTimeout(beat);if(!w)return;w.onclose=null;w.close();w=null;live=false;$('last').textContent='The feed went quiet. Trying again.';setTimeout(feed,wait*1000);wait=Math.min(60,wait*2)};
-  w=new WebSocket('wss://pumpportal.fun/api/data');w.onopen=()=>{w.send('{"method":"subscribeNewToken"}');beat=setTimeout(again,60000)};w.onclose=again;
-  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.txType!=='create'||(m.pool&&m.pool!=='pump'))return;live=true;wait=2;clearTimeout(beat);beat=setTimeout(again,60000);
+  w=new WebSocket('wss://pumpportal.fun/api/data');w.onopen=()=>{sock=w;w.send('{"method":"subscribeNewToken"}');watch();beat=setTimeout(again,60000)};w.onclose=again;
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(coin&&m.mint===coin.mint&&m.txType==='buy'&&+m.solAmount>0){clearTimeout(beat);beat=setTimeout(again,60000);const f=['+'+(+m.solAmount).toFixed(2)+' SOL',+m.solAmount,1];if(document.hidden||calm){eat(f,true);if(calm)draw(1)}else food.unshift(f);return}
+    if(m.txType!=='create'||(m.pool&&m.pool!=='pump'))return;live=true;wait=2;clearTimeout(beat);beat=setTimeout(again,60000);
     const f=[clean(m.symbol),+m.solAmount||0];if(document.hidden||calm){eat(f,true);body.forEach(b=>b.p=1);panel(f[0]);if(calm)draw(1)}else{food.push(f);while(food.length>12)eat(food.shift(),true)}}}
 function step(dt){T+=dt;const my=H-rad()*1.28-14;next-=dt;
   if(next<=0&&food.length){air.push({f:food.shift(),x:W/2+(Math.random()-.5)*W*.7,y:-20,v:60,r:(Math.random()-.5)*.6,x0:0});next=food.length>3?.35:.6}
